@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Undercover Anime - Édition Ultime FR</title>
+    <style>
+        :root {
+            --primary: #7c3aed;
+            --secondary: #3b82f6;
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --text: #f8fafc;
+            --accent: #22c55e;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container { width: 100%; max-width: 1200px; text-align: center; }
+
+        .box {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 24px;
+            border: 1px solid #334155;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+            margin: 0 auto 20px auto;
+            max-width: 450px;
+        }
+
+        h1 { color: var(--primary); font-size: 2.5rem; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 3px; font-weight: 900; }
+        .subtitle { color: #64748b; font-size: 1.1rem; margin-bottom: 30px; }
+
+        button {
+            width: 100%; padding: 18px; margin: 10px 0; border-radius: 16px;
+            border: none; font-weight: 800; font-size: 1.1rem; cursor: pointer;
+            transition: 0.3s; text-transform: uppercase;
+        }
+        .btn-mode { background: var(--primary); color: white; }
+        .btn-start { background: var(--accent); color: white; margin-top: 20px; }
+        
+        .btn-toggle-names {
+            background: #334155;
+            color: white;
+            font-size: 0.9rem;
+            padding: 12px;
+            margin: 10px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .names-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin: 15px 0;
+            text-align: left;
+            transition: 0.3s;
+        }
+        
+        .name-input {
+            background: #0f172a;
+            border: 1px solid #475569;
+            color: white;
+            padding: 8px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            width: 100%;
+        }
+
+        .slider-container { margin: 20px 0 20px 0; }
+        .player-count { font-size: 3.5rem; font-weight: 900; }
+        .range-wrapper { display: flex; align-items: center; gap: 15px; margin-top: 10px; }
+        input[type=range] { flex-grow: 1; height: 8px; border-radius: 5px; background: #0f172a; -webkit-appearance: none; }
+        input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; border-radius: 50%; background: var(--primary); }
+
+        .option-item { display: flex; justify-content: space-between; align-items: center; background: #0f172a; padding: 15px 20px; border-radius: 15px; margin-bottom: 10px; transition: 0.3s; }
+        .option-muted { opacity: 0.5; }
+
+        #screen-game { display: flex; flex-direction: column; align-items: center; width: 100%; }
+        .cards-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 60px; margin: 40px 0; padding: 0; width: 100%; }
+        .card-container { perspective: 1500px; width: 220px; height: 300px; cursor: pointer; flex-shrink: 0; }
+        .card-inner { position: relative; width: 100%; height: 100%; transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1); transform-style: preserve-3d; }
+        .card-container.flipped .card-inner { transform: rotateY(180deg); }
+
+        .card-front, .card-back {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%; backface-visibility: hidden;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 32px; 
+            box-shadow: 0 15px 45px rgba(0,0,0,0.5); overflow: hidden;
+        }
+
+        .card-front { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; font-weight: 900; font-size: 1.4rem; border: 2px solid rgba(255,255,255,0.1); padding: 15px; text-transform: uppercase; }
+        .card-back { background: #ffffff; color: #0f172a; transform: rotateY(180deg); padding: 20px; text-align: center; }
+        .card-back h2 { margin: 5px 0; font-size: 1.5rem; color: var(--primary); font-weight: 900; text-transform: uppercase; line-height: 1.1; }
+        .anime-source { font-size: 0.85rem; color: #64748b; font-style: italic; margin-bottom: 12px; font-weight: 600; }
+        .card-back p.label { margin: 0; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1.5px; color: #94a3b8; font-weight: 800; }
+        .role-tag { padding: 4px 12px; background: #f1f5f9; border-radius: 8px; color: var(--primary); font-size: 0.7rem; font-weight: 900; text-transform: uppercase; }
+        
+        .game-footer { display: flex; flex-direction: column; align-items: center; gap: 15px; margin-top: 40px; width: 100%; }
+        .btn-replay { background: #f59e0b; color: white; width: auto; min-width: 220px; padding: 15px 40px; margin: 0; display: inline-block; }
+        .btn-config-back { background: transparent; color: #ef4444; border: none; font-weight: bold; letter-spacing: 2px; cursor: pointer; font-size: 1rem; width: auto; margin: 0; padding: 10px; }
+
+        .hidden { display: none !important; }
+        .switch { position: relative; display: inline-block; width: 44px; height: 24px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider-round { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #334155; transition: .4s; border-radius: 34px; }
+        .slider-round:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider-round { background-color: var(--primary); }
+        input:checked + .slider-round:before { transform: translateX(20px); }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Undercover</h1>
+    <p class="subtitle">Anime & Manga Edition (FR)</p>
+
+    <div id="screen-welcome" class="box">
+        <button class="btn-mode" onclick="showConfig()">🖥️ MODE LOCAL (1 ÉCRAN)</button>
+        <button class="btn-mode" style="background:#334155; color:#94a3b8; cursor:not-allowed;">🌐 JOUER EN LIGNE</button>
+    </div>
+
+    <div id="screen-config" class="box hidden">
+        <h3 style="margin-top:0">Configuration</h3>
+        <div class="slider-container">
+            <div class="player-count" id="player-val">3</div>
+            <p style="color:#64748b; margin-top:-10px;">Joueurs</p>
+            <div class="range-wrapper">
+                <span style="font-weight:bold; color:#64748b">3</span>
+                <input type="range" id="player-range" min="3" max="10" value="3" oninput="updatePlayerSettings(this.value)">
+                <span style="font-weight:bold; color:#64748b">10</span>
+            </div>
+        </div>
+
+        <button class="btn-toggle-names" onclick="toggleNamesList()">
+            👤 MODIFIER LES PSEUDOS
+        </button>
+
+        <div id="names-list" class="names-list hidden"></div>
+
+        <div class="option-item" id="item-undercover" style="margin-top: 15px;">
+            <span>1 Undercover</span>
+            <label class="switch"><input type="checkbox" id="check-undercover" checked onchange="toggleMute('item-undercover', this.checked)"><span class="slider-round"></span></label>
+        </div>
+        <div class="option-item option-muted" id="item-white">
+            <span>1 Mr. White</span>
+            <label class="switch"><input type="checkbox" id="check-white" onchange="toggleMute('item-white', this.checked)"><span class="slider-round"></span></label>
+        </div>
+        <div class="option-item option-muted" id="item-show-roles">
+            <span>Afficher les rôles</span>
+            <label class="switch"><input type="checkbox" id="check-show-roles" onchange="toggleMute('item-show-roles', this.checked)"><span class="slider-round"></span></label>
+        </div>
+
+        <button class="btn-start" onclick="startGame()">Lancer la partie</button>
+        <p style="color:#64748b; margin-top:10px; cursor:pointer;" onclick="location.reload()">Retour au menu principal</p>
+    </div>
+
+    <div id="screen-game" class="hidden">
+        <div id="cards-container" class="cards-grid"></div>
+        <div class="game-footer">
+            <button class="btn-replay" onclick="startGame()">🔄 REJOUER</button>
+            <button class="btn-config-back" onclick="quitGame()">MODIFIER RÉGLAGES</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const DATA = [
+        // --- BASE EXISTANTE ---
+        { c: ["Sangoku", "Dragon Ball"], u: ["Naruto", "Naruto"] },
+        { c: ["L", "Death Note"], u: ["Conan", "Détective Conan"] },
+        { c: ["Saitama", "One Punch Man"], u: ["Sangoku", "Dragon Ball"] },
+        { c: ["Zoro", "One Piece"], u: ["Erza", "Fairy Tail"] },
+        { c: ["Luffy", "One Piece"], u: ["Natsu", "Fairy Tail"] },
+        { c: ["Livaï", "L'Attaque des Titans"], u: ["Kakashi", "Naruto"] },
+        { c: ["Edward Elric", "Fullmetal Alchemist"], u: ["Tanjiro", "Demon Slayer"] },
+        { c: ["Sasuke", "Naruto"], u: ["Kurapika", "Hunter x Hunter"] },
+        { c: ["Sanji", "One Piece"], u: ["Soma", "Food Wars"] },
+        { c: ["Light Yagami", "Death Note"], u: ["Lelouch", "Code Geass"] },
+        { c: ["Pikachu", "Pokémon"], u: ["Chopper", "One Piece"] },
+        { c: ["Dio Brando", "JoJo's Bizarre Adventure"], u: ["Muzan", "Demon Slayer"] },
+        { c: ["Gojo Satoru", "Jujutsu Kaisen"], u: ["Jiraya", "Naruto"] },
+        { c: ["Kirua", "Hunter x Hunter"], u: ["Zenitsu", "Demon Slayer"] },
+        { c: ["All Might", "My Hero Academia"], u: ["Barbe Blanche", "One Piece"] },
+        { c: ["Ryuk", "Death Note"], u: ["Sukuna", "Jujutsu Kaisen"] },
+        { c: ["Genos", "One Punch Man"], u: ["Franky", "One Piece"] },
+        { c: ["Asuna", "Sword Art Online"], u: ["Mikasa", "L'Attaque des Titans"] },
+        { c: ["Bakugo", "My Hero Academia"], u: ["Inosuke", "Demon Slayer"] },
+        { c: ["Bulma", "Dragon Ball"], u: ["Winry", "Fullmetal Alchemist"] },
+        { c: ["Ichigo", "Bleach"], u: ["Rukia", "Bleach"] },
+        { c: ["Gon", "Hunter x Hunter"], u: ["Deku", "My Hero Academia"] },
+        { c: ["Mikasa", "L'Attaque des Titans"], u: ["Annie", "L'Attaque des Titans"] },
+        { c: ["Yugi", "Yu-Gi-Oh!"], u: ["Kaiba", "Yu-Gi-Oh!"], },
+        { c: ["Tanjiro", "Demon Slayer"], u: ["Inosuke", "Demon Slayer"] },
+        { c: ["Rimuru", "Moi, quand je me réincarne en Slime"], u: ["Milim", "Moi, quand je me réincarne en Slime"] },
+        { c: ["Denji", "Chainsaw Man"], u: ["Power", "Chainsaw Man"] },
+        { c: ["Aki", "Chainsaw Man"], u: ["Megumi", "Jujutsu Kaisen"] },
+        { c: ["Yor", "Spy x Family"], u: ["Loid", "Spy x Family"] },
+        { c: ["Anya", "Spy x Family"], u: ["Bond", "Spy x Family"] },
+        { c: ["Senku", "Dr. Stone"], u: ["Gen", "Dr. Stone"] },
+        { c: ["Emma", "The Promised Neverland"], u: ["Norman", "The Promised Neverland"] },
+        { c: ["Koro-sensei", "Assassination Classroom"], u: ["Monokuma", "Danganronpa"] },
+        { c: ["Végéta", "Dragon Ball"], u: ["Genos", "One Punch Man"] },
+        { c: ["Hisoka", "Hunter x Hunter"], u: ["Orochimaru", "Naruto"] },
+        { c: ["Roy Mustang", "Fullmetal Alchemist"], u: ["Endeavor", "My Hero Academia"] },
+        { c: ["Shoto", "My Hero Academia"], u: ["Gaara", "Naruto"] },
+        { c: ["Tortue Géniale", "Dragon Ball"], u: ["Jiraya", "Naruto"] },
+        { c: ["Nezuko", "Demon Slayer"], u: ["Hinata", "Naruto"] },
+        { c: ["Kenpachi", "Bleach"], u: ["Madara", "Naruto"] },
+        { c: ["Aizen", "Bleach"], u: ["Griffith", "Berserk"] },
+        { c: ["Guts", "Berserk"], u: ["Thorfinn", "Vinland Saga"] },
+        { c: ["Eren", "L'Attaque des Titans"], u: ["Kaneki", "Tokyo Ghoul"] },
+        { c: ["Kirito", "Sword Art Online"], u: ["Asuna", "Sword Art Online"] },
+        { c: ["Brook", "One Piece"], u: ["Le Maître de la Mort", "Soul Eater"] },
+        { c: ["Usopp", "One Piece"], u: ["Buggy le Clown", "One Piece"] },
+        { c: ["Nico Robin", "One Piece"], u: ["Boa Hancock", "One Piece"] },
+        { c: ["Boa Hancock", "One Piece"], u: ["Esdeath", "Akame ga Kill!"] },
+        { c: ["Tsunade", "Naruto"], u: ["Rangiku", "Bleach"] },
+        { c: ["Shikamaru", "Naruto"], u: ["Armin", "L'Attaque des Titans"] },
+        { c: ["Rock Lee", "Naruto"], u: ["Might Guy", "Naruto"] },
+        { c: ["Doflamingo", "One Piece"], u: ["Crocodile", "One Piece"] },
+        { c: ["Meliodas", "Seven Deadly Sins"], u: ["Ban", "Seven Deadly Sins"] },
+        { c: ["King", "Seven Deadly Sins"], u: ["Gowther", "Seven Deadly Sins"] },
+        { c: ["Spike", "Cowboy Bebop"], u: ["Vash", "Trigun"] },
+        { c: ["Mugen", "Samurai Champloo"], u: ["Jin", "Samurai Champloo"] },
+        { c: ["Alucard", "Hellsing"], u: ["Dio Brando", "JoJo's Bizarre Adventure"] },
+        { c: ["Jotaro", "JoJo's Bizarre Adventure"], u: ["Josuke", "JoJo's Bizarre Adventure"] },
+        { c: ["Giorno", "JoJo's Bizarre Adventure"], u: ["Bruno", "JoJo's Bizarre Adventure"] },
+        { c: ["Faye Valentine", "Cowboy Bebop"], u: ["Revvy", "Black Lagoon"] },
+        { c: ["Reigen", "Mob Psycho 100"], u: ["King", "One Punch Man"] },
+        { c: ["Tatsumaki", "One Punch Man"], u: ["Fubuki", "One Punch Man"] },
+        { c: ["Garou", "One Punch Man"], u: ["Boros", "One Punch Man"] },
+        { c: ["Nobara", "Jujutsu Kaisen"], u: ["Sakura", "Naruto"] },
+        { c: ["Rengoku", "Demon Slayer"], u: ["Shinobu", "Demon Slayer"] },
+        { c: ["Tengen", "Demon Slayer"], u: ["Inosuke", "Demon Slayer"] },
+        { c: ["Grimmjow", "Bleach"], u: ["Ulquiorra", "Bleach"] },
+        { c: ["Yoruichi", "Bleach"], u: ["Soi Fon", "Bleach"] },
+        { c: ["Urahara", "Bleach"], u: ["Mayuri", "Bleach"] },
+        { c: ["Nagisa", "Assassination Classroom"], u: ["Karma", "Assassination Classroom"] },
+        { c: ["Sora", "No Game No Life"], u: ["Shiro", "No Game No Life"] },
+        { c: ["Mina", "My Hero Academia"], u: ["Tsuyu", "My Hero Academia"] },
+        { c: ["Toga", "My Hero Academia"], u: ["Shigaraki", "My Hero Academia"] },
+        { c: ["Dabi", "My Hero Academia"], u: ["Overhaul", "My Hero Academia"] },
+        { c: ["Mirio", "My Hero Academia"], u: ["Tamaki", "My Hero Academia"] },
+        { c: ["Ray", "The Promised Neverland"], u: ["Don", "The Promised Neverland"] },
+        { c: ["Legoshi", "Beastars"], u: ["Louis", "Beastars"] },
+        { c: ["Yuji Itadori", "Jujutsu Kaisen"], u: ["Choso", "Jujutsu Kaisen"] },
+        { c: ["Nanami", "Jujutsu Kaisen"], u: ["Geto", "Jujutsu Kaisen"] },
+        { c: ["Maki", "Jujutsu Kaisen"], u: ["Mai", "Jujutsu Kaisen"] },
+        { c: ["Ryu", "Street Fighter"], u: ["Ken", "Street Fighter"] },
+        { c: ["Cloud", "Final Fantasy VII"], u: ["Sephiroth", "Final Fantasy VII"] },
+        { c: ["Tifa", "Final Fantasy VII"], u: ["Aerith", "Final Fantasy VII"] },
+        { c: ["Sacha", "Pokémon"], u: ["Red", "Pokémon"] },
+        { c: ["Ondine", "Pokémon"], u: ["Flora", "Pokémon"] },
+        { c: ["James", "Pokémon"], u: ["Jessie", "Pokémon"] },
+        { c: ["Miaouss", "Pokémon"], u: ["Qulbutoké", "Pokémon"] },
+        { c: ["Sailor Moon", "Sailor Moon"], u: ["Sakura", "Cardcaptor Sakura"] },
+        { c: ["Inuyasha", "Inuyasha"], u: ["Sesshomaru", "Inuyasha"] },
+        { c: ["Ranma", "Ranma ½"], u: ["Genma", "Ranma ½"] },
+        { c: ["Zoro", "One Piece"], u: ["Killer Bee", "Naruto"] },
+        { c: ["Tanjiro", "Demon Slayer"], u: ["Kenshin", "Kenshin le Vagabond"] },
+        { c: ["Mihawk", "One Piece"], u: ["Kenpachi Zaraki", "Bleach"] },
+        { c: ["Johan Liebert", "Monster"], u: ["Shogo Makishima", "Psycho-Pass"] },
+        { c: ["Roy Mustang", "Fullmetal Alchemist"], u: ["Feitan Portor", "Hunter x Hunter"] },
+        { c: ["Itachi Uchiwa", "Naruto"], u: ["Hiei", "YuYu Hakusho"] },
+        { c: ["Shinra Kusakabe", "Fire Force"], u: ["Bakugo", "My Hero Academia"] },
+        { c: ["Kakashi Hatake", "Naruto"], u: ["Livaï Ackerman", "L'Attaque des Titans"] },
+        { c: ["Stain", "My Hero Academia"], u: ["Garou", "One Punch Man"] },
+        { c: ["Sōsuke Aizen", "Bleach"], u: ["Griffith", "Berserk"] },
+        { c: ["Isaac Netero", "Hunter x Hunter"], u: ["Silvers Rayleigh", "One Piece"] },
+        { c: ["Seto Kaiba", "Yu-Gi-Oh!"], u: ["Shoto Todoroki", "My Hero Academia"] },
+        { c: ["Maki Zenin", "Jujutsu Kaisen"], u: ["Mikasa Ackerman", "L'Attaque des Titans"] },
+        { c: ["Esdeath", "Akame ga Kill!"], u: ["Yor Forger", "Spy x Family"] },
+        { c: ["Shoyo Hinata", "Haikyu!!"], u: ["Sena Kobayakawa", "Eyeshield 21"] },
+        { c: ["Rock Lee", "Naruto"], u: ["Ippo Makunouchi", "Ippo"] },
+        { c: ["Kageyama", "Haikyu!!"], u: ["Tetsuya Kuroko", "Kuroko's Basket"] },
+        { c: ["Beerus", "Dragon Ball"], u: ["Ryuk", "Death Note"] },
+        { c: ["Vash the Stampede", "Trigun"], u: ["Spike Spiegel", "Cowboy Bebop"] },
+        { c: ["C-18", "Dragon Ball"], u: ["Motoko Kusanagi", "Ghost in the Shell"] },
+        { c: ["Anya Forger", "Spy x Family"], u: ["Chopper", "One Piece"] },
+        { c: ["Madoka Kaname", "Madoka Magica"], u: ["Usagi Tsukino", "Sailor Moon"] },
+        { c: ["Kurama", "Naruto"], u: ["Sukuna", "Jujutsu Kaisen"] },
+        { c: ["Mewtwo", "Pokémon"], u: ["Meruem", "Hunter x Hunter"] },
+        { c: ["Buggy le Clown", "One Piece"], u: ["James", "Pokémon"] },
+
+        // --- 100+ NOUVELLES PAIRES (INTER-ANIME & SIMILITUDES) ---
+        { c: ["Shanks", "One Piece"], u: ["Gildarts", "Fairy Tail"] },
+        { c: ["Natsu", "Fairy Tail"], u: ["Shinra", "Fire Force"] },
+        { c: ["Black Star", "Soul Eater"], u: ["Naruto", "Naruto"] },
+        { c: ["Maka", "Soul Eater"], u: ["Ruby", "RWBY"] },
+        { c: ["Death the Kid", "Soul Eater"], u: ["Crona", "Soul Eater"] },
+        { c: ["Tsunade", "Naruto"], u: ["Bisky", "Hunter x Hunter"] },
+        { c: ["Killer Bee", "Naruto"], u: ["Brook", "One Piece"] },
+        { c: ["Gaara", "Naruto"], u: ["Croc-Haleine", "Pokémon"] },
+        { c: ["Hinata", "Naruto"], u: ["Orihime", "Bleach"] },
+        { c: ["Minato", "Naruto"], u: ["Lucky Roo", "One Piece"] },
+        { c: ["Madara", "Naruto"], u: ["Yhwach", "Bleach"] },
+        { c: ["Tobi", "Naruto"], u: ["Mr. Compress", "My Hero Academia"] },
+        { c: ["Zabuza", "Naruto"], u: ["Stain", "My Hero Academia"] },
+        { c: ["Neji", "Naruto"], u: ["Byakuya", "Bleach"] },
+        { c: ["Luffy", "One Piece"], u: ["Gon", "Hunter x Hunter"] },
+        { c: ["Zoro", "One Piece"], u: ["Beelzebub", "Sand Land"] },
+        { c: ["Sanji", "One Piece"], u: ["Rock Lee", "Naruto"] },
+        { c: ["Nami", "One Piece"], u: ["Lucy Heartfilia", "Fairy Tail"] },
+        { c: ["Franky", "One Piece"], u: ["Cyborg 009", "Cyborg 009"] },
+        { c: ["Robin", "One Piece"], u: ["C-18", "Dragon Ball"] },
+        { c: ["Whitebeard", "One Piece"], u: ["Netéro", "Hunter x Hunter"] },
+        { c: ["Ace", "One Piece"], u: ["Rengoku", "Demon Slayer"] },
+        { c: ["Sabo", "One Piece"], u: ["Koala", "One Piece"] },
+        { c: ["Law", "One Piece"], u: ["Overhaul", "My Hero Academia"] },
+        { c: ["Katâkuri", "One Piece"], u: ["Gros Sel", "Naruto"] },
+        { c: ["Kaido", "One Piece"], u: ["Acronologia", "Fairy Tail"] },
+        { c: ["Doflamingo", "One Piece"], u: ["Hisoka", "Hunter x Hunter"] },
+        { c: ["Usopp", "One Piece"], u: ["Sogeking", "One Piece"] },
+        { c: ["Goku", "Dragon Ball"], u: ["Superman", "DC Comics"] },
+        { c: ["Vegeta", "Dragon Ball"], u: ["Shadow", "Sonic"] },
+        { c: ["Gohan", "Dragon Ball"], u: ["Mark Grayson", "Invincible"] },
+        { c: ["Frieza", "Dragon Ball"], u: ["Mewtwo", "Pokémon"] },
+        { c: ["Cell", "Dragon Ball"], u: ["Meruem", "Hunter x Hunter"] },
+        { c: ["Majin Buu", "Dragon Ball"], u: ["Kirby", "Kirby"] },
+        { c: ["Trunks", "Dragon Ball"], u: ["Silver", "Sonic"] },
+        { c: ["Piccolo", "Dragon Ball"], u: ["Martian Manhunter", "DC"] },
+        { c: ["Broly", "Dragon Ball"], u: ["Hulk", "Marvel"] },
+        { c: ["Roshi", "Dragon Ball"], u: ["Happosai", "Ranma 1/2"] },
+        { c: ["Deku", "My Hero Academia"], u: ["Miles Morales", "Spider-Man"] },
+        { c: ["Bakugo", "My Hero Academia"], u: ["Deidara", "Naruto"] },
+        { c: ["Todoroki", "My Hero Academia"], u: ["Zuko", "Avatar"] },
+        { c: ["Uraraka", "My Hero Academia"], u: ["Katara", "Avatar"] },
+        { c: ["Iida", "My Hero Academia"], u: ["Flash", "DC"] },
+        { c: ["Kirishima", "My Hero Academia"], u: ["Knuckles", "Sonic"] },
+        { c: ["Tokoyami", "My Hero Academia"], u: ["Raven", "Teen Titans"] },
+        { c: ["Mina Ashido", "My Hero Academia"], u: ["Alien Queen", "Aliens"] },
+        { c: ["Froppy", "My Hero Academia"], u: ["Greninja", "Pokémon"] },
+        { c: ["All Might", "My Hero Academia"], u: ["Capitaine Falcon", "F-Zero"] },
+        { c: ["Shigaraki", "My Hero Academia"], u: ["Mahito", "Jujutsu Kaisen"] },
+        { c: ["Himiko Toga", "My Hero Academia"], u: ["Harley Quinn", "DC"] },
+        { c: ["Twice", "My Hero Academia"], u: ["Deadpool", "Marvel"] },
+        { c: ["Mirko", "My Hero Academia"], u: ["Lola Bunny", "Looney Tunes"] },
+        { c: ["Fat Gum", "My Hero Academia"], u: ["Snorlax", "Pokémon"] },
+        { c: ["Endeavor", "My Hero Academia"], u: ["Ozai", "Avatar"] },
+        { c: ["Tanjiro", "Demon Slayer"], u: ["Jonathan Joestar", "JoJo"] },
+        { c: ["Nezuko", "Demon Slayer"], u: ["Kanna", "Miss Kobayashi's Dragon Maid"] },
+        { c: ["Zenitsu", "Demon Slayer"], u: ["Luigi", "Mario"] },
+        { c: ["Inosuke", "Demon Slayer"], u: ["Bebop", "TMNT"] },
+        { c: ["Shinobu", "Demon Slayer"], u: ["Mothra", "Godzilla"] },
+        { c: ["Giyu Tomioka", "Demon Slayer"], u: ["Livaï", "AOT"] },
+        { c: ["Muzan", "Demon Slayer"], u: ["Michael Jackson", "Réalité"] },
+        { c: ["Kokushibo", "Demon Slayer"], u: ["Sephiroth", "Final Fantasy"] },
+        { c: ["Akaza", "Demon Slayer"], u: ["Ryu", "Street Fighter"] },
+        { c: ["Doma", "Demon Slayer"], u: ["Envy", "FMA"] },
+        { c: ["Eren Yeager", "AOT"], u: ["Shinji Ikari", "Evangelion"] },
+        { c: ["Mikasa", "AOT"], u: ["2B", "Nier Automata"] },
+        { c: ["Armin", "AOT"], u: ["Kurapika", "Hunter x Hunter"] },
+        { c: ["Erwin Smith", "AOT"], u: ["Capitaine America", "Marvel"] },
+        { c: ["Reiner", "AOT"], u: ["Jean Valjean", "Les Misérables"] },
+        { c: ["Zeke", "AOT"], u: ["Beast", "X-Men"] },
+        { c: ["Hange Zoë", "AOT"], u: ["Entrapta", "She-Ra"] },
+        { c: ["Falco", "AOT"], u: ["Sacha", "Pokémon"] },
+        { c: ["Gojo Satoru", "Jujutsu Kaisen"], u: ["Sans", "Undertale"] },
+        { c: ["Itadori Yuji", "Jujutsu Kaisen"], u: ["Naruto Uzumaki", "Naruto"] },
+        { c: ["Megumi Fushiguro", "Jujutsu Kaisen"], u: ["Sasuke Uchiha", "Naruto"] },
+        { c: ["Nobara Kugisaki", "Jujutsu Kaisen"], u: ["Sakura Haruno", "Naruto"] },
+        { c: ["Sukuna", "Jujutsu Kaisen"], u: ["Alucard", "Hellsing"] },
+        { c: ["Nanami", "Jujutsu Kaisen"], u: ["Yoshikage Kira", "JoJo"] },
+        { c: ["Toji Fushiguro", "Jujutsu Kaisen"], u: ["Livaï", "AOT"] },
+        { c: ["Mahito", "Jujutsu Kaisen"], u: ["Envy", "FMA"] },
+        { c: ["Panda", "Jujutsu Kaisen"], u: ["Po", "Kung Fu Panda"] },
+        { c: ["Jogo", "Jujutsu Kaisen"], u: ["Magmar", "Pokémon"] },
+        { c: ["Aoi Todo", "Jujutsu Kaisen"], u: ["Alex Louis Armstrong", "FMA"] },
+        { c: ["Gon", "Hunter x Hunter"], u: ["Yusuke Urameshi", "YuYu Hakusho"] },
+        { c: ["Killua", "Hunter x Hunter"], u: ["Hiei", "YuYu Hakusho"] },
+        { c: ["Kurapika", "Hunter x Hunter"], u: ["Uryu Ishida", "Bleach"] },
+        { c: ["Leorio", "Hunter x Hunter"], u: ["Kuwabara", "YuYu Hakusho"] },
+        { c: ["Hisoka", "Hunter x Hunter"], u: ["Joker", "DC"] },
+        { c: ["Chrollo", "Hunter x Hunter"], u: ["Itachi", "Naruto"] },
+        { c: ["Meruem", "Hunter x Hunter"], u: ["Frieza", "Dragon Ball"] },
+        { c: ["Neferpitou", "Hunter x Hunter"], u: ["Cheshire Cat", "Alice"] },
+        { c: ["Isaac Netero", "Hunter x Hunter"], u: ["Yamamoto", "Bleach"] },
+        { c: ["Bisky", "Hunter x Hunter"], u: ["Tsunade", "Naruto"] },
+        { c: ["Feitan", "Hunter x Hunter"], u: ["Livaï", "AOT"] },
+        { c: ["Kite", "Hunter x Hunter"], u: ["Shanks", "One Piece"] },
+        { c: ["Edward Elric", "FMA"], u: ["Allen Walker", "D.Gray-man"] },
+        { c: ["Alphonse Elric", "FMA"], u: ["Baymax", "Big Hero 6"] },
+        { c: ["Roy Mustang", "FMA"], u: ["Ace", "One Piece"] },
+        { c: ["Riza Hawkeye", "FMA"], u: ["Yor Forger", "Spy x Family"] },
+        { c: ["Scar", "FMA"], u: ["Stain", "My Hero Academia"] },
+        { c: ["Greed", "FMA"], u: ["Ban", "Seven Deadly Sins"] },
+        { c: ["Envy", "FMA"], u: ["Double-Face", "DC"] },
+        { c: ["Pride", "FMA"], u: ["Shikamaru", "Naruto"] },
+        { c: ["Gluttony", "FMA"], u: ["Kirby", "Kirby"] },
+        { c: ["King Bradley", "FMA"], u: ["Fuhrer Ugly", "One Punch Man"] },
+        { c: ["Armstrong", "FMA"], u: ["Braum", "League of Legends"] },
+        { c: ["Izumi Curtis", "FMA"], u: ["Tsunade", "Naruto"] },
+        { c: ["Saitama", "One Punch Man"], u: ["Krillin", "Dragon Ball"] },
+        { c: ["Genos", "One Punch Man"], u: ["Raiden", "Metal Gear"] },
+        { c: ["Tatsumaki", "One Punch Man"], u: ["Mob", "Mob Psycho 100"] },
+        { c: ["Fubuki", "One Punch Man"], u: ["Hinata", "Naruto"] },
+        { c: ["Bang", "One Punch Man"], u: ["Zeno Zoldyck", "Hunter x Hunter"] },
+        { c: ["King", "One Punch Man"], u: ["Mr. Satan", "Dragon Ball"] },
+        { c: ["Mumen Rider", "One Punch Man"], u: ["C-17", "Dragon Ball"] },
+        { c: ["Sonic", "One Punch Man"], u: ["Sasuke", "Naruto"] },
+        { c: ["Garou", "One Punch Man"], u: ["Akaza", "Demon Slayer"] },
+        { c: ["Boros", "One Punch Man"], u: ["Frieza", "Dragon Ball"] },
+        { c: ["Zombie Man", "One Punch Man"], u: ["Deadpool", "Marvel"] },
+        { c: ["Light Yagami", "Death Note"], u: ["Lelouch", "Code Geass"] },
+        { c: ["L", "Death Note"], u: ["Near", "Death Note"] },
+        { c: ["Ryuk", "Death Note"], u: ["Beetlejuice", "Film"] },
+        { c: ["Misa Amane", "Death Note"], u: ["Harley Quinn", "DC"] },
+        { c: ["Ichigo Kurosaki", "Bleach"], u: ["Yusuke Urameshi", "YuYu Hakusho"] },
+        { c: ["Rukia Kuchiki", "Bleach"], u: ["Mikasa", "AOT"] },
+        { c: ["Byakuya Kuchiki", "Bleach"], u: ["Itachi", "Naruto"] },
+        { c: ["Kenpachi Zaraki", "Bleach"], u: ["Broly", "Dragon Ball"] },
+        { c: ["Toshiro Hitsugaya", "Bleach"], u: ["Shoto Todoroki", "MHA"] },
+        { c: ["Aizen Sosuke", "Bleach"], u: ["Madara Uchiha", "Naruto"] },
+        { c: ["Yoruichi Shihoin", "Bleach"], u: ["Catwoman", "DC"] },
+        { c: ["Grimmjow Jaegerjaquez", "Bleach"], u: ["Ban", "Seven Deadly Sins"] },
+        { c: ["Ulquiorra Cifer", "Bleach"], u: ["L", "Death Note"] },
+        { c: ["Gin Ichimaru", "Bleach"], u: ["Hazama", "Blazblue"] },
+        { c: ["Nelliel", "Bleach"], u: ["Boa Hancock", "One Piece"] },
+        { c: ["Jotaro Kujo", "JoJo"], u: ["Kenshiro", "Fist of the North Star"] },
+        { c: ["Dio Brando", "JoJo"], u: ["Dio", "JoJo (Part 3)"] },
+        { c: ["Josuke Higashikata", "JoJo"], u: ["Knuckle", "Hunter x Hunter"] },
+        { c: ["Giorno Giovanna", "JoJo"], u: ["Dio Brando", "JoJo"] },
+        { c: ["Joseph Joestar", "JoJo"], u: ["Indiana Jones", "Film"] },
+        { c: ["Kira Yoshikage", "JoJo"], u: ["Patrick Bateman", "American Psycho"] },
+        { c: ["Bruno Bucciarati", "JoJo"], u: ["Livaï", "AOT"] },
+        { c: ["Diavolo", "JoJo"], u: ["Double-Face", "DC"] },
+        { c: ["Pikachu", "Pokémon"], u: ["Agumon", "Digimon"] },
+        { c: ["Ash Ketchum", "Pokémon"], u: ["Tai Kamiya", "Digimon"] },
+        { c: ["Team Rocket", "Pokémon"], u: ["Pilaf Gang", "Dragon Ball"] },
+        { c: ["Mewtwo", "Pokémon"], u: ["Lucario", "Pokémon"] },
+        { c: ["Charizard", "Pokémon"], u: ["Blue Eyes White Dragon", "Yu-Gi-Oh!"] },
+        { c: ["Yugi Muto", "Yu-Gi-Oh!"], u: ["Dan Kuso", "Bakugan"] },
+        { c: ["Seto Kaiba", "Yu-Gi-Oh!"], u: ["Gary Oak", "Pokémon"] },
+        { c: ["Joey Wheeler", "Yu-Gi-Oh!"], u: ["Ryuji Sakamoto", "Persona 5"] },
+        { c: ["Anya Forger", "Spy x Family"], u: ["Yotsuba", "Yotsuba&!"] },
+        { c: ["Loid Forger", "Spy x Family"], u: ["James Bond", "007"] },
+        { c: ["Yor Forger", "Spy x Family"], u: ["Widowmaker", "Overwatch"] },
+        { c: ["Bond Forger", "Spy x Family"], u: ["Ein", "Cowboy Bebop"] },
+        { c: ["Meliodas", "Seven Deadly Sins"], u: ["Link", "Zelda"] },
+        { c: ["Ban", "Seven Deadly Sins"], u: ["Hisoka", "Hunter x Hunter"] },
+        { c: ["Escanor", "Seven Deadly Sins"], u: ["Whitebeard", "One Piece"] },
+        { c: ["King", "Seven Deadly Sins"], u: ["Harlequin", "DC"] },
+        { c: ["Elizabeth Liones", "Seven Deadly Sins"], u: ["Orihime", "Bleach"] },
+        { c: ["Merlin", "Seven Deadly Sins"], u: ["Bayonetta", "Bayonetta"] },
+        { c: ["Sora", "Kingdom Hearts"], u: ["Luffy", "One Piece"] },
+        { c: ["Cloud Strife", "Final Fantasy"], u: ["Guts", "Berserk"] },
+        { c: ["Sephiroth", "Final Fantasy"], u: ["Vergil", "Devil May Cry"] },
+        { c: ["Tifa Lockhart", "Final Fantasy"], u: ["Chun-Li", "Street Fighter"] },
+        { c: ["Guts", "Berserk"], u: ["Doom Slayer", "Doom"] },
+        { c: ["Griffith", "Berserk"], u: ["Lucifer", "Bible/Divers"] },
+        { c: ["Casca", "Berserk"], u: ["Mikasa", "AOT"] },
+        { c: ["Rimuru Tempest", "Slime"], u: ["Kirby", "Kirby"] },
+        { c: ["Veldora", "Slime"], u: ["Shenron", "Dragon Ball"] },
+        { c: ["Shion", "Slime"], u: ["Tsunade", "Naruto"] },
+        { c: ["Milim Nava", "Slime"], u: ["Tatsumaki", "One Punch Man"] },
+        { c: ["Asta", "Black Clover"], u: ["Naruto Uzumaki", "Naruto"] },
+        { c: ["Yuno", "Black Clover"], u: ["Sasuke Uchiha", "Naruto"] },
+        { c: ["Noelle Silva", "Black Clover"], u: ["Sakura Haruno", "Naruto"] },
+        { c: ["Yami Sukehiro", "Black Clover"], u: ["Kakashi Hatake", "Naruto"] },
+        { c: ["Julius Novachrono", "Black Clover"], u: ["Netéro", "Hunter x Hunter"] },
+        { c: ["Senku Ishigami", "Dr. Stone"], u: ["Jimmy Neutron", "Jimmy Neutron"] },
+        { c: ["Kohaku", "Dr. Stone"], u: ["Mikasa", "AOT"] },
+        { c: ["Taiju Oki", "Dr. Stone"], u: ["Iida", "MHA"] },
+        { c: ["Tsukasa Shishio", "Dr. Stone"], u: ["Tarzan", "Tarzan"] },
+        { c: ["Shinra Kusakabe", "Fire Force"], u: ["Bakugo", "MHA"] },
+        { c: ["Arthur Boyle", "Fire Force"], u: ["Excalibur", "Soul Eater"] },
+        { c: ["Maki Oze", "Fire Force"], u: ["Mirko", "MHA"] },
+        { c: ["Tamaki Kotatsu", "Fire Force"], u: ["Blake Belladonna", "RWBY"] },
+        { c: ["Sho Kusakabe", "Fire Force"], u: ["Killua Zoldyck", "Hunter x Hunter"] },
+        { c: ["Emma", "Promised Neverland"], u: ["Misty", "Pokémon"] },
+        { c: ["Norman", "Promised Neverland"], u: ["Near", "Death Note"] },
+        { c: ["Ray", "Promised Neverland"], u: ["L", "Death Note"] },
+        { c: ["Isabella", "Promised Neverland"], u: ["Mother Gothel", "Raiponce"] },
+        { c: ["Koro-sensei", "Assassination Classroom"], u: ["Bill Cipher", "Gravity Falls"] },
+        { c: ["Nagisa Shiota", "Assassination Classroom"], u: ["Killua Zoldyck", "Hunter x Hunter"] },
+        { c: ["Karma Akabane", "Assassination Classroom"], u: ["Bakugo", "MHA"] },
+        { c: ["Baki Hanma", "Baki"], u: ["Ohma Tokita", "Kengan Ashura"] },
+        { c: ["Yujiro Hanma", "Baki"], u: ["Akuma", "Street Fighter"] },
+        { c: ["Doppo Orochi", "Baki"], u: ["Heihachi Mishima", "Tekken"] },
+        { c: ["Jack Hanma", "Baki"], u: ["Bane", "DC"] },
+        { c: ["Spike Spiegel", "Cowboy Bebop"], u: ["Lupin III", "Lupin III"] },
+        { c: ["Jet Black", "Cowboy Bebop"], u: ["Barret Wallace", "Final Fantasy"] },
+        { c: ["Faye Valentine", "Cowboy Bebop"], u: ["Fujiko Mine", "Lupin III"] },
+        { c: ["Edward", "Cowboy Bebop"], u: ["Radical Edward", "Cowboy Bebop"] },
+        { c: ["Vash the Stampede", "Trigun"], u: ["Deadpool", "Marvel"] },
+        { c: ["Alucard", "Hellsing"], u: ["Dante", "Devil May Cry"] },
+        { c: ["Seras Victoria", "Hellsing"], u: ["Power", "Chainsaw Man"] },
+        { c: ["Alexander Anderson", "Hellsing"], u: ["Wolverine", "X-Men"] },
+        { c: ["Denji", "Chainsaw Man"], u: ["Venom", "Marvel"] },
+        { c: ["Power", "Chainsaw Man"], u: ["Zero Two", "Darling in the Franxx"] },
+        { c: ["Aki Hayakawa", "Chainsaw Man"], u: ["Megumi Fushiguro", "JJK"] },
+        { c: ["Makima", "Chainsaw Man"], u: ["Esdeath", "Akame ga Kill"] },
+        { c: ["Kobeni", "Chainsaw Man"], u: ["Courage le Chien Froussard", "Courage"] },
+        { c: ["Pochita", "Chainsaw Man"], u: ["Kirby", "Kirby"] },
+        { c: ["Kirito", "SAO"], u: ["Luffy", "One Piece"] },
+        { c: ["Asuna", "SAO"], u: ["Nami", "One Piece"] },
+        { c: ["Sinon", "SAO"], u: ["Revy", "Black Lagoon"] },
+        { c: ["Alice Zuberg", "SAO"], u: ["Saber", "Fate"] },
+        { c: ["Saber", "Fate"], u: ["Erza Scarlet", "Fairy Tail"] },
+        { c: ["Archer", "Fate"], u: ["Zoro", "One Piece"] },
+        { c: ["Gilgamesh", "Fate"], u: ["Dio Brando", "JoJo"] },
+        { c: ["Rin Tohsaka", "Fate"], u: ["Asuka Langley", "Evangelion"] },
+        { c: ["Shirou Emiya", "Fate"], u: ["Shimon", "Gurren Lagann"] },
+        { c: ["Ryuko Matoi", "Kill la Kill"], u: ["Shadow the Hedgehog", "Sonic"] },
+        { c: ["Satsuki Kiryuin", "Kill la Kill"], u: ["Esdeath", "Akame ga Kill"] },
+        { c: ["Mako Mankanshoku", "Kill la Kill"], u: ["Pinkie Pie", "My Little Pony"] },
+        { c: ["Simon", "Gurren Lagann"], u: ["Shinji Ikari", "Evangelion"] },
+        { c: ["Kamina", "Gurren Lagann"], u: ["All Might", "MHA"] },
+        { c: ["Yoko Littner", "Gurren Lagann"], u: ["Black Widow", "Marvel"] },
+        { c: ["Anti-Spiral", "Gurren Lagann"], u: ["Galactus", "Marvel"] },
+        { c: ["Mob", "Mob Psycho 100"], u: ["Saitama", "One Punch Man"] },
+        { c: ["Reigen Arataka", "Mob Psycho 100"], u: ["King", "One Punch Man"] },
+        { c: ["Dimple", "Mob Psycho 100"], u: ["Slimer", "Ghostbusters"] },
+        { c: ["Teruki Hanazawa", "Mob Psycho 100"], u: ["Bakugo", "MHA"] },
+        { c: ["Ritsu Kageyama", "Mob Psycho 100"], u: ["Sasuke", "Naruto"] },
+        { c: ["Luffy", "One Piece"], u: ["Goku", "Dragon Ball"] },
+        { c: ["Naruto", "Naruto"], u: ["Ichigo", "Bleach"] },
+        { c: ["Zoro", "One Piece"], u: ["Killer Bee", "Naruto"] },
+        { c: ["Sanji", "One Piece"], u: ["Brock", "Pokémon"] },
+        { c: ["Nami", "One Piece"], u: ["Bulma", "Dragon Ball"] },
+        { c: ["Chopper", "One Piece"], u: ["Pikachu", "Pokémon"] },
+        { c: ["Franky", "One Piece"], u: ["Genos", "One Punch Man"] },
+        { c: ["Brook", "One Piece"], u: ["Jack Skellington", "Etrange Noël"] },
+        { c: ["Jimbei", "One Piece"], u: ["Aquaman", "DC"] },
+        { c: ["Doflamingo", "One Piece"], u: ["Joker", "DC"] },
+        { c: ["Ace", "One Piece"], u: ["Itachi", "Naruto"] },
+        { c: ["Sabo", "One Piece"], u: ["Minato", "Naruto"] },
+        { c: ["Law", "One Piece"], u: ["L", "Death Note"] },
+        { c: ["Kid", "One Piece"], u: ["Bakugo", "MHA"] },
+        { c: ["Shanks", "One Piece"], u: ["Jiraiya", "Naruto"] },
+        { c: ["Whitebeard", "One Piece"], u: ["All Might", "MHA"] },
+        { c: ["Blackbeard", "One Piece"], u: ["Marshall D. Teach", "One Piece"] },
+        { c: ["Kaido", "One Piece"], u: ["Shenron", "Dragon Ball"] },
+        { c: ["Big Mom", "One Piece"], u: ["Ursula", "Petite Sirène"] },
+        { c: ["Mihawk", "One Piece"], u: ["Kenpachi", "Bleach"] },
+        { c: ["Boa Hancock", "One Piece"], u: ["Medusa", "Mythologie"] },
+        { c: ["Crocodile", "One Piece"], u: ["Sandman", "Marvel"] },
+        { c: ["Enel", "One Piece"], u: ["Thor", "Marvel"] },
+        { c: ["Lucci", "One Piece"], u: ["Tony the Tiger", "Kellogg's"] },
+        { c: ["Katakuri", "One Piece"], u: ["Donut", "Réalité"] },
+        { c: ["Oden", "One Piece"], u: ["Hercules", "Disney"] },
+        { c: ["Yamato", "One Piece"], u: ["Inosuke", "Demon Slayer"] },
+        { c: ["Bon Clay", "One Piece"], u: ["James", "Pokémon"] }
+    ];
+
+    function updatePlayerSettings(val) {
+        document.getElementById('player-val').innerText = val;
+        const container = document.getElementById('names-list');
+        container.innerHTML = "";
+        for(let i=0; i<val; i++) {
+            container.innerHTML += `<input type="text" class="name-input" value="Joueur ${i+1}" id="pname-${i}">`;
+        }
+    }
+
+    function toggleNamesList() {
+        const list = document.getElementById('names-list');
+        list.classList.toggle('hidden');
+    }
+
+    function toggleMute(id, isChecked) {
+        document.getElementById(id).classList.toggle('option-muted', !isChecked);
+    }
+
+    function showConfig() {
+        document.getElementById('screen-welcome').classList.add('hidden');
+        document.getElementById('screen-config').classList.remove('hidden');
+        updatePlayerSettings(3);
+    }
+
+    function quitGame() {
+        document.getElementById('screen-game').classList.add('hidden');
+        document.getElementById('screen-config').classList.remove('hidden');
+    }
+
+    function startGame() {
+        const nb = parseInt(document.getElementById('player-range').value);
+        const hasU = document.getElementById('check-undercover').checked;
+        const hasW = document.getElementById('check-white').checked;
+        const showRoles = document.getElementById('check-show-roles').checked;
+        const pair = DATA[Math.floor(Math.random() * DATA.length)];
+        
+        let roles = [];
+        if(hasU) roles.push({ t: 'UNDERCOVER', w: pair.u[0], s: pair.u[1] });
+        if(hasW) roles.push({ t: 'MR. WHITE', w: '???', s: 'Mystère' });
+        while(roles.length < nb) roles.push({ t: 'CIVIL', w: pair.c[0], s: pair.c[1] });
+
+        const gameRoles = roles.sort(() => Math.random() - 0.5);
+        const container = document.getElementById('cards-container');
+        container.innerHTML = "";
+        
+        gameRoles.forEach((r, i) => {
+            const inputVal = document.getElementById(`pname-${i}`).value;
+            const displayName = inputVal.trim() !== "" ? inputVal : `JOUEUR ${i+1}`;
+            
+            const cardWrap = document.createElement('div');
+            cardWrap.className = 'card-container';
+            const roleHTML = showRoles ? `<div class="role-tag">${r.t}</div>` : '';
+            
+            cardWrap.innerHTML = `
+                <div class="card-inner">
+                    <div class="card-front">${displayName}</div>
+                    <div class="card-back">
+                        <p class="label">${r.t === 'MR. WHITE' ? 'Attention' : 'Ton Personnage'}</p>
+                        <h2>${r.w}</h2>
+                        <div class="anime-source">(${r.s})</div>
+                        ${roleHTML}
+                    </div>
+                </div>
+            `;
+            cardWrap.onclick = () => cardWrap.classList.toggle('flipped');
+            container.appendChild(cardWrap);
+        });
+
+        document.getElementById('screen-config').classList.add('hidden');
+        document.getElementById('screen-game').classList.remove('hidden');
+        window.scrollTo(0,0);
+    }
+</script>
+
+</body>
+</html>
